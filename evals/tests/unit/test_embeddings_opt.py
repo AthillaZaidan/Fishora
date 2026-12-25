@@ -205,6 +205,38 @@ def test_idle_unload_releases_resets_on_use_and_reloads():
     assert embedder.is_loaded is False
 
 
+@pytest.mark.unit
+def test_failed_embed_load_does_not_schedule_idle_timer():
+    embedder = LocalE5Embedder(backend="onnx", onnx_dir=None, idle_unload_seconds=60.0)
+    with pytest.raises(RetrievalUnavailable, match="FISHORA_EMBEDDING_ONNX_DIR"):
+        embedder.embed_query("ikan")
+    assert embedder.is_loaded is False
+    assert embedder._unload_timer is None
+
+
+@pytest.mark.unit
+def test_stale_unload_timer_does_not_overwrite_newer_timer():
+    embedder = LocalE5Embedder(idle_unload_seconds=0.1)
+
+    class SlowFakeModel:
+        def embed_query(self, _text):
+            time.sleep(0.15)
+            return [0.0] * E5_DIMENSION
+
+    embedder._load_torch = lambda: setattr(embedder, "_model", SlowFakeModel()) or embedder._model  # type: ignore[method-assign]
+    try:
+        embedder.embed_query("first")
+        time.sleep(0.05)
+        embedder.embed_query("second")
+        active_timer = embedder._unload_timer
+        assert active_timer is not None
+        time.sleep(0.02)
+        assert embedder._unload_timer is active_timer
+        assert embedder.is_loaded is True
+    finally:
+        embedder.unload()
+
+
 @pytest.mark.skipif(
     not (ONNX_MODEL_DIR / "model_int8.onnx").is_file(),
     reason="local ONNX INT8 E5 model not downloaded",

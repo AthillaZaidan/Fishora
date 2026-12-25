@@ -167,6 +167,144 @@ def test_worker_crash_and_timeout_cleanup(tmp_path):
     assert hang_proxy.is_running is False
 
 
+@pytest.mark.unit
+def test_worker_preserves_exif_orientation_on_jpeg_images(tmp_path):
+    cmd = _write_fake_worker(
+        tmp_path,
+        """
+        import json, sys
+        from PIL import Image
+        print(json.dumps({"event": "ready"}), flush=True)
+        for line in sys.stdin:
+            req = json.loads(line)
+            with Image.open(req["image_path"]) as im:
+                size = list(im.size)
+            print(json.dumps({
+                "ok": True,
+                "result": {
+                    "status": "confident_prediction",
+                    "prediction": {"label": "nila", "confidence": 0.9},
+                    "top_candidates": [{"label": "nila", "confidence": 0.9}],
+                    "threshold": 0.5,
+                    "size": size,
+                },
+            }), flush=True)
+        """,
+    )
+    # 20x10 JPEG with EXIF Orientation=6 (90 deg CW -> visual 10x20).
+    exif = Image.Exif()
+    exif[0x0112] = 6
+    buf = io.BytesIO()
+    Image.new("RGB", (20, 10), (10, 20, 30)).save(buf, format="JPEG", exif=exif)
+    jpeg = Image.open(io.BytesIO(buf.getvalue()))
+
+    proxy = IdleWorkerClassifier("unused", idle_seconds=5.0, request_timeout=5.0, worker_cmd=cmd)
+    try:
+        res = proxy.predict(jpeg)
+        assert res["size"] == [10, 20]
+    finally:
+        proxy.close()
+
+
+@pytest.mark.unit
+def test_worker_timeout_on_partial_line_and_combined_startup_plus_predict(tmp_path):
+    # Partial line without newline must still time out rather than blocking readline().
+    partial_cmd = _write_fake_worker(
+        tmp_path,
+        """
+        import json, sys, time
+        print(json.dumps({"event": "ready"}), flush=True)
+        sys.stdin.readline()
+        sys.stdout.write('{"ok": true')
+        sys.stdout.flush()
+        time.sleep(10)
+        """,
+    )
+    partial_proxy = IdleWorkerClassifier("unused", idle_seconds=5.0, request_timeout=0.3, worker_cmd=partial_cmd)
+    t0 = time.monotonic()
+    with pytest.raises(TimeoutError, match="timed out"):
+        partial_proxy.predict(Image.new("RGB", (8, 8)))
+    assert time.monotonic() - t0 < 2.0
+    assert partial_proxy.is_running is False
+
+    # Startup (0.2s) + predict (0.25s) must share one request_timeout (0.3s) budget.
+    slow_both_cmd = _write_fake_worker(
+        tmp_path,
+        """
+        import json, sys, time
+        time.sleep(0.2)
+        print(json.dumps({"event": "ready"}), flush=True)
+        sys.stdin.readline()
+        time.sleep(0.25)
+        print(json.dumps({"ok": True, "result": {}}), flush=True)
+        """,
+    )
+    slow_proxy = IdleWorkerClassifier("unused", idle_seconds=5.0, request_timeout=0.3, worker_cmd=slow_both_cmd)
+    with pytest.raises(TimeoutError, match="timed out"):
+        slow_proxy.predict(Image.new("RGB", (8, 8)))
+    assert slow_proxy.is_running is False
+
+
+@pytest.mark.unit
+def test_worker_handles_coalesced_lines_without_false_timeout(tmp_path):
+    # Emit ready + blank lines coalesced in one write so raw os.read() buffers them together.
+    coalesced_cmd = _write_fake_worker(
+        tmp_path,
+        """
+        import json, os, sys
+        os.write(1, b'\\n{"event": "ready"}\\n\\n')
+        for line in sys.stdin:
+            os.write(1, b'\\n' + json.dumps({
+                "ok": True,
+                "result": {
+                    "status": "confident_prediction",
+                    "prediction": {"label": "nila", "confidence": 0.9},
+                    "top_candidates": [{"label": "nila", "confidence": 0.9}],
+                    "threshold": 0.5,
+                },
+            }).encode("utf-8") + b'\\n')
+        """,
+    )
+    proxy = IdleWorkerClassifier("unused", idle_seconds=5.0, request_timeout=2.0, worker_cmd=coalesced_cmd)
+    try:
+        r1 = proxy.predict(Image.new("RGB", (8, 8)))
+        r2 = proxy.predict(Image.new("RGB", (8, 8)))
+        assert r1["status"] == "confident_prediction"
+        assert r2["status"] == "confident_prediction"
+    finally:
+        proxy.close()
+
+
+@pytest.mark.unit
+def test_stale_idle_timer_does_not_overwrite_newer_timer(tmp_path):
+    cmd = _write_fake_worker(
+        tmp_path,
+        """
+        import json, sys, time
+        print(json.dumps({"event": "ready"}), flush=True)
+        for line in sys.stdin:
+            time.sleep(0.15)
+            print(json.dumps({"ok": True, "result": {"status": "ok"}}), flush=True)
+        """,
+    )
+    proxy = IdleWorkerClassifier("unused", idle_seconds=0.1, request_timeout=5.0, worker_cmd=cmd)
+    try:
+        proxy.predict(Image.new("RGB", (8, 8)))
+        # Start a second slow request right before the 0.1s timer fires so the
+        # old timer wakes up while predict() holds self._lock.
+        time.sleep(0.05)
+        proxy.predict(Image.new("RGB", (8, 8)))
+        active_timer = proxy._idle_timer
+        assert active_timer is not None
+        # Give any stale timer thread a brief moment to run and confirm it did not
+        # replace the newer timer scheduled by the second predict().
+        time.sleep(0.02)
+        assert proxy._idle_timer is active_timer
+        assert proxy.is_running is True
+    finally:
+        proxy.close()
+
+
 @pytest.mark.skipif(
     not (REAL_EXPORT_DIR / "model_state_dict.pt").is_file(),
     reason="local fishora_vit_b_gated export not present",
