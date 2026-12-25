@@ -35,6 +35,14 @@ class MainSettings(BaseSettings):
     embedding_model_name: str = Field(default="intfloat/multilingual-e5-base", validation_alias=AliasChoices("FISHORA_EMBEDDING_MODEL_NAME", "embedding_model_name"))
     embedding_dimension: int = Field(default=768, validation_alias=AliasChoices("FISHORA_EMBEDDING_DIMENSION", "embedding_dimension"))
     embedding_device: str = Field(default="cpu", validation_alias=AliasChoices("FISHORA_EMBEDDING_DEVICE", "embedding_device"))
+    # "torch" (default, sentence-transformers) or "onnx" (ONNX Runtime INT8, smaller model/runtime, no torch required).
+    embedding_backend: str = Field(default="torch", validation_alias=AliasChoices("FISHORA_EMBEDDING_BACKEND", "embedding_backend"))
+    # Directory containing model_int8.onnx (or model_quantized.onnx / model.onnx) and tokenizer.json.
+    embedding_onnx_dir: Path | None = Field(default=None, validation_alias=AliasChoices("FISHORA_EMBEDDING_ONNX_DIR", "embedding_onnx_dir"))
+    # Disable in memory-constrained deployments (0) to keep startup idle RAM minimal.
+    embedding_warmup: bool = Field(default=True, validation_alias=AliasChoices("FISHORA_EMBEDDING_WARMUP", "embedding_warmup"))
+    # When > 0, release the loaded embedding model after this many idle seconds.
+    embedding_idle_unload_seconds: float = Field(default=0.0, validation_alias=AliasChoices("FISHORA_EMBEDDING_IDLE_UNLOAD_SECONDS", "embedding_idle_unload_seconds"))
     # Which gateway serves the card LLM: "openrouter" (default) or "opencode_go".
     # Timeout and reasoning effort below apply to both.
     llm_provider: str = Field(default="openrouter", validation_alias=AliasChoices("FISHORA_LLM_PROVIDER", "llm_provider"))
