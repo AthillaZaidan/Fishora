@@ -1,0 +1,297 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" font-family="'Helvetica Neue', 'Segoe UI', -apple-system, BlinkMacSystemFont, Arial, sans-serif">
+  <defs>
+    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#2563eb"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-6%" y="-6%" width="112%" height="118%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06"/>
+    </filter>
+    <filter id="titleShadow" x="-6%" y="-10%" width="112%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#2563eb" flood-opacity="0.28"/>
+    </filter>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowOrange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ea580c"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1280" height="640" fill="#ffffff"/>
+  <rect x="0.75" y="0.75" width="1278.5" height="638.5" rx="12" fill="none" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="502" y="14" width="276" height="36" rx="18" fill="url(#titleGrad)" filter="url(#titleShadow)"/>
+  <text x="640" y="37" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" letter-spacing="-0.2">Fishora Architecture</text>
+  <text x="640" y="67" text-anchor="middle" fill="#475569" font-size="11.2" font-weight="500">AI Catch-Intelligence Platform  ·  Indonesian Capture Fisheries  ·  Gated DINOv3 CV + Fail-Closed Citation RAG</text>
+
+  <!-- Legend -->
+  <rect x="910" y="17" width="346" height="30" rx="6" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" filter="url(#cardShadow)"/>
+  <line x1="924" y1="32" x2="948" y2="32" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+  <text x="955" y="35.5" fill="#334155" font-size="9.5" font-weight="600">Sync Request</text>
+  <line x1="1032" y1="32" x2="1056" y2="32" stroke="#1e293b" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrowDark)"/>
+  <text x="1063" y="35.5" fill="#334155" font-size="9.5" font-weight="600">Async / Optional</text>
+  <rect x="1152" y="25" width="14" height="14" rx="2.5" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <text x="1172" y="35.5" fill="#991b1b" font-size="9.5" font-weight="600">Verifier Gate</text>
+
+  <!-- ==================== ROW 1: SERVING, CV & DATA PLANE ==================== -->
+
+  <!-- Zone 1: Clients -->
+  <rect x="24" y="92" width="148" height="218" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <rect x="36" y="81" width="68" height="20" rx="4" fill="#0f172a"/>
+  <text x="70" y="94.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Clients</text>
+
+  <rect x="38" y="116" width="120" height="136" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <!-- Mobile/users icon -->
+  <circle cx="98" cy="145" r="16" fill="#f1f5f9"/>
+  <rect x="91" y="135" width="14" height="20" rx="2.5" fill="none" stroke="#334155" stroke-width="1.6"/>
+  <circle cx="98" cy="151.5" r="1" fill="#334155"/>
+  <text x="98" y="179" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Operator &amp; Buyer</text>
+  <text x="98" y="195" text-anchor="middle" fill="#475569" font-size="8.9">Upload · Verify · Bid</text>
+  <text x="98" y="209" text-anchor="middle" fill="#475569" font-size="8.9">Public QR Scan</text>
+  <text x="98" y="233" text-anchor="middle" fill="#334155" font-size="8.6" font-weight="700">/discover/:slug</text>
+
+  <rect x="38" y="264" width="120" height="32" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="98" y="283.5" text-anchor="middle" fill="#475569" font-size="8.6" font-weight="600">no auth on QR card</text>
+
+  <!-- Zone 2: Frontend -->
+  <rect x="196" y="92" width="184" height="218" rx="10" fill="#f8fbff" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <rect x="208" y="81" width="128" height="20" rx="4" fill="#0f172a"/>
+  <text x="272" y="94.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Frontend · Next.js 16</text>
+
+  <rect x="210" y="118" width="156" height="134" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="220" y="109" width="68" height="16" rx="3" fill="#0f172a"/>
+  <text x="254" y="120" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Port :3111</text>
+  <circle cx="288" cy="145" r="14" fill="#eff6ff"/>
+  <rect x="278" y="137.5" width="20" height="15" rx="2" fill="none" stroke="#2563eb" stroke-width="1.6"/>
+  <line x1="278" y1="142" x2="298" y2="142" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="288" y="177" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">App Router UI</text>
+  <text x="288" y="193" text-anchor="middle" fill="#475569" font-size="8.9">Tailwind v4 · design tokens</text>
+  <text x="288" y="207" text-anchor="middle" fill="#475569" font-size="8.9">/operator · /marketplace</text>
+  <text x="288" y="221" text-anchor="middle" fill="#475569" font-size="8.9">3:4 printable QR card</text>
+  <text x="288" y="240" text-anchor="middle" fill="#2563eb" font-size="8.5" font-weight="700">Playwright E2E verified</text>
+
+  <rect x="210" y="264" width="156" height="32" rx="6" fill="#ffffff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="288" y="283.5" text-anchor="middle" fill="#1d4ed8" font-size="8.6" font-weight="600">CORS-synced API base</text>
+
+  <!-- Zone 3: Main API -->
+  <rect x="404" y="92" width="256" height="218" rx="10" fill="#f4fbfa" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <rect x="416" y="81" width="128" height="20" rx="4" fill="#0f172a"/>
+  <text x="480" y="94.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Main API · FastAPI</text>
+
+  <rect x="418" y="118" width="228" height="122" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="428" y="109" width="68" height="16" rx="3" fill="#0f172a"/>
+  <text x="462" y="120" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Port :8000</text>
+  <circle cx="532" cy="144" r="14" fill="#f0fdfa"/>
+  <rect x="522" y="136.5" width="20" height="6.5" rx="1.5" fill="none" stroke="#0d9488" stroke-width="1.5"/>
+  <rect x="522" y="145.5" width="20" height="6.5" rx="1.5" fill="none" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="532" y="175" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Core Catch &amp; Auction API</text>
+  <text x="532" y="191" text-anchor="middle" fill="#475569" font-size="8.8">/fish/identify · /verify · /manual</text>
+  <text x="532" y="205" text-anchor="middle" fill="#475569" font-size="8.8">/lots · /bids · /close · /allocate</text>
+  <text x="532" y="219" text-anchor="middle" fill="#475569" font-size="8.8">/predictions/{id}/knowledge</text>
+  <text x="532" y="233" text-anchor="middle" fill="#0d9488" font-size="8.4" font-weight="700">Alembic · /health taxonomy check</text>
+
+  <!-- Fail-closed 409 gate -->
+  <rect x="418" y="250" width="228" height="46" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2"/>
+  <text x="532" y="269" text-anchor="middle" fill="#991b1b" font-size="9.2" font-weight="700">Fail-Closed Human Verification Gate</text>
+  <text x="532" y="284" text-anchor="middle" fill="#7f1d1d" font-size="8.0">pending → HTTP 409 · /manual keeps auctions live</text>
+
+  <!-- Zone 4: CV Service -->
+  <rect x="684" y="92" width="280" height="218" rx="10" fill="#fffaf5" stroke="#ea580c" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <rect x="696" y="81" width="136" height="20" rx="4" fill="#0f172a"/>
+  <text x="764" y="94.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">CV Service · FastAPI</text>
+
+  <rect x="698" y="118" width="252" height="122" rx="8" fill="#ffffff" stroke="#fed7aa" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="708" y="109" width="114" height="16" rx="3" fill="#0f172a"/>
+  <text x="765" y="120" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Port :8001 · CPU/CUDA</text>
+  <circle cx="824" cy="144" r="14" fill="#fff7ed"/>
+  <path d="M812 144 Q824 134 836 144 Q824 154 812 144 Z" fill="none" stroke="#ea580c" stroke-width="1.6"/>
+  <circle cx="824" cy="144" r="3" fill="#ea580c"/>
+  <text x="824" y="175" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Gated DINOv3 ViT-B</text>
+  <text x="824" y="191" text-anchor="middle" fill="#475569" font-size="8.9">11 Indonesian species + OOD gate</text>
+  <text x="824" y="205" text-anchor="middle" fill="#475569" font-size="8.9">86.0% field acc (258 real photos)</text>
+  <text x="824" y="219" text-anchor="middle" fill="#475569" font-size="8.9">256 ms CPU p50 (vs 896 ms ViT-L)</text>
+  <text x="824" y="233" text-anchor="middle" fill="#ea580c" font-size="8.4" font-weight="700">0% non-fish accepted</text>
+
+  <rect x="698" y="250" width="252" height="46" rx="7" fill="#ffffff" stroke="#fed7aa" stroke-width="1.1"/>
+  <text x="824" y="269" text-anchor="middle" fill="#9a3412" font-size="9.1" font-weight="700">Wrong &amp; ≥ 90% Conf: 21.3% → 1.6%</text>
+  <text x="824" y="284" text-anchor="middle" fill="#64748b" font-size="8.2">rejected_not_fish  ·  rejected_unknown_species</text>
+
+  <!-- Zone 5: Data Layer -->
+  <rect x="988" y="92" width="268" height="218" rx="10" fill="#f8fbff" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <rect x="1000" y="81" width="128" height="20" rx="4" fill="#0f172a"/>
+  <text x="1064" y="94.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Data Layer · Docker</text>
+
+  <rect x="1002" y="118" width="240" height="122" rx="8" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="1012" y="109" width="104" height="16" rx="3" fill="#0f172a"/>
+  <text x="1064" y="120" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Port :55432 · pg16</text>
+  <circle cx="1122" cy="144" r="14" fill="#eff6ff"/>
+  <ellipse cx="1122" cy="138" rx="9" ry="3.3" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+  <path d="M1113 138 V151 C1113 153 1131 153 1131 151 V138" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+  <path d="M1113 144.5 C1113 146.5 1131 146.5 1131 144.5" fill="none" stroke="#2563eb" stroke-width="1.3"/>
+  <text x="1122" y="175" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">PostgreSQL + pgvector</text>
+  <text x="1122" y="191" text-anchor="middle" fill="#475569" font-size="8.9">species · predictions · lots · bids</text>
+  <text x="1122" y="205" text-anchor="middle" fill="#475569" font-size="8.9">116 approved chunks + embeddings</text>
+  <text x="1122" y="219" text-anchor="middle" fill="#475569" font-size="8.9">publish-time QR snapshots</text>
+  <text x="1122" y="233" text-anchor="middle" fill="#2563eb" font-size="8.4" font-weight="700">fishora_pgdata volume</text>
+
+  <rect x="1002" y="250" width="240" height="46" rx="7" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.1"/>
+  <text x="1122" y="269" text-anchor="middle" fill="#1e3a8a" font-size="9.1" font-weight="700">56 Curated, Cited Sources</text>
+  <text x="1122" y="284" text-anchor="middle" fill="#64748b" font-size="8.2">FishBase · FAO · NOAA · TKPI 2017 · 9+ papers</text>
+
+  <!-- Row 1 direct arrows -->
+  <line x1="158" y1="185" x2="206" y2="185" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrowDark)"/>
+  <line x1="366" y1="185" x2="414" y2="185" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrowDark)"/>
+  <line x1="646" y1="185" x2="694" y2="185" stroke="#1e293b" stroke-width="1.6" marker-end="url(#arrowDark)"/>
+  <rect x="658" y="167" width="24" height="13" rx="3" fill="#ffffff"/>
+  <text x="670" y="176.5" text-anchor="middle" fill="#475569" font-size="7.6" font-weight="700">HTTP</text>
+
+  <!-- ==================== GUTTER (y=310..362) ==================== -->
+  <!-- Main API <-> Data Layer orthogonal connector in gutter -->
+  <path d="M 596 310 L 596 336 L 1122 336 L 1122 314" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+  <rect x="786" y="326" width="160" height="18" rx="4" fill="#ffffff" stroke="#bfdbfe" stroke-width="1"/>
+  <text x="866" y="338" text-anchor="middle" fill="#2563eb" font-size="8.5" font-weight="700">SQLAlchemy + pgvector cosine</text>
+
+  <!-- Main API <-> RAG Pipeline vertical arrow -->
+  <line x1="472" y1="310" x2="472" y2="358" stroke="#7c3aed" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrowPurple)"/>
+  <text x="412" y="339" text-anchor="middle" fill="#7c3aed" font-size="8.5" font-weight="700">verified species only</text>
+
+  <!-- ==================== ROW 2: RAG, WEB RESEARCH & DEPLOYMENT ==================== -->
+
+  <!-- Zone 6: Knowledge Card RAG -->
+  <rect x="24" y="362" width="750" height="232" rx="10" fill="#faf8ff" stroke="#7c3aed" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <rect x="36" y="351" width="246" height="20" rx="4" fill="#0f172a"/>
+  <text x="159" y="364.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Knowledge Card RAG · Writer-Critic</text>
+
+  <!-- Card 6A: E5 Embedder -->
+  <rect x="38" y="392" width="166" height="122" rx="8" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="48" y="383" width="94" height="16" rx="3" fill="#0f172a"/>
+  <text x="95" y="394" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Offline Embedder</text>
+  <circle cx="121" cy="422" r="14" fill="#f5f3ff"/>
+  <circle cx="116" cy="422" r="3" fill="#7c3aed"/>
+  <circle cx="126" cy="417" r="2.5" fill="#7c3aed"/>
+  <circle cx="126" cy="427" r="2.5" fill="#7c3aed"/>
+  <line x1="118.5" y1="420.5" x2="123.5" y2="418" stroke="#7c3aed" stroke-width="1.3"/>
+  <line x1="118.5" y1="423.5" x2="123.5" y2="426" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="121" y="454" text-anchor="middle" fill="#0f172a" font-size="10.8" font-weight="700">Multilingual E5-Base</text>
+  <text x="121" y="470" text-anchor="middle" fill="#475569" font-size="8.7">local_files_only=True</text>
+  <text x="121" y="483" text-anchor="middle" fill="#475569" font-size="8.7">ONNX INT8 on CPU</text>
+  <text x="121" y="502" text-anchor="middle" fill="#7c3aed" font-size="8.4" font-weight="700">zero PyTorch in API</text>
+
+  <!-- Card 6B: Corpus Retrieval -->
+  <rect x="224" y="392" width="166" height="122" rx="8" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="234" y="383" width="84" height="16" rx="3" fill="#0f172a"/>
+  <text x="276" y="394" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Retrieval</text>
+  <circle cx="307" cy="422" r="14" fill="#f5f3ff"/>
+  <rect x="299" y="414" width="16" height="16" rx="2" fill="none" stroke="#7c3aed" stroke-width="1.5"/>
+  <line x1="302.5" y1="419" x2="311.5" y2="419" stroke="#7c3aed" stroke-width="1.3"/>
+  <line x1="302.5" y1="423" x2="311.5" y2="423" stroke="#7c3aed" stroke-width="1.3"/>
+  <line x1="302.5" y1="427" x2="308.5" y2="427" stroke="#7c3aed" stroke-width="1.3"/>
+  <text x="307" y="454" text-anchor="middle" fill="#0f172a" font-size="10.8" font-weight="700">Approved Corpus</text>
+  <text x="307" y="470" text-anchor="middle" fill="#475569" font-size="8.7">6 knowledge categories</text>
+  <text x="307" y="483" text-anchor="middle" fill="#475569" font-size="8.7">HMAC-signed manifest</text>
+  <text x="307" y="502" text-anchor="middle" fill="#7c3aed" font-size="8.4" font-weight="700">116 chunks · 56 sources</text>
+
+  <!-- Card 6C: Writer LLM -->
+  <rect x="410" y="392" width="166" height="122" rx="8" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="420" y="383" width="84" height="16" rx="3" fill="#0f172a"/>
+  <text x="462" y="394" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Writer Call</text>
+  <circle cx="493" cy="422" r="14" fill="#f5f3ff"/>
+  <path d="M487 428 L496.5 418.5 L499.5 421.5 L490 431 H487 Z" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-linejoin="round"/>
+  <text x="493" y="454" text-anchor="middle" fill="#0f172a" font-size="10.8" font-weight="700">OpenRouter LLM</text>
+  <text x="493" y="470" text-anchor="middle" fill="#475569" font-size="8.7">openai/gpt-6-luna</text>
+  <text x="493" y="483" text-anchor="middle" fill="#475569" font-size="8.7">low reasoning effort</text>
+  <text x="493" y="502" text-anchor="middle" fill="#7c3aed" font-size="8.4" font-weight="700">Bahasa Indonesia cards</text>
+
+  <!-- Card 6D: Critic Verifier Gate -->
+  <rect x="596" y="392" width="164" height="122" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="4,3" filter="url(#cardShadow)"/>
+  <rect x="606" y="383" width="82" height="16" rx="3" fill="#b91c1c"/>
+  <text x="647" y="394" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Critic Gate</text>
+  <circle cx="678" cy="422" r="14" fill="#fee2e2"/>
+  <path d="M678 412 L687 415.5 V423 C687 428.5 683 432 678 433.5 C673 432 669 428.5 669 423 V415.5 Z" fill="none" stroke="#b91c1c" stroke-width="1.5"/>
+  <path d="M674.5 422.5 L677 425 L682 419.5" fill="none" stroke="#b91c1c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="678" y="454" text-anchor="middle" fill="#7f1d1d" font-size="10.8" font-weight="700">Claim Verifier</text>
+  <text x="678" y="470" text-anchor="middle" fill="#7f1d1d" font-size="8.7">checks cited chunk text</text>
+  <text x="678" y="483" text-anchor="middle" fill="#7f1d1d" font-size="8.7">drops uncited claims</text>
+  <text x="678" y="502" text-anchor="middle" fill="#dc2626" font-size="8.4" font-weight="700">fail-closed · stage trace</text>
+
+  <!-- Internal arrows Zone 6 -->
+  <line x1="204" y1="453" x2="220" y2="453" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+  <line x1="390" y1="453" x2="406" y2="453" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+  <line x1="576" y1="453" x2="592" y2="453" stroke="#1e293b" stroke-width="1.5" marker-end="url(#arrowDark)"/>
+
+  <!-- Evaluation metrics strip inside Zone 6 -->
+  <rect x="38" y="528" width="722" height="52" rx="7" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.1" filter="url(#cardShadow)"/>
+  <circle cx="58" cy="554" r="8" fill="#0f172a"/>
+  <text x="58" y="557.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">1</text>
+  <text x="72" y="551" fill="#0f172a" font-size="9.1" font-weight="700">100% Claims Supported</text>
+  <text x="72" y="563.5" fill="#64748b" font-size="8.3">79 / 79 (up from 53% baseline)</text>
+
+  <line x1="278" y1="538" x2="278" y2="570" stroke="#e2e8f0" stroke-width="1"/>
+  <circle cx="298" cy="554" r="8" fill="#0f172a"/>
+  <text x="298" y="557.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">2</text>
+  <text x="312" y="551" fill="#0f172a" font-size="9.1" font-weight="700">84–87% Evidence Recall</text>
+  <text x="312" y="563.5" fill="#64748b" font-size="8.3">facts stated (up from 44.2%)</text>
+
+  <line x1="518" y1="538" x2="518" y2="570" stroke="#e2e8f0" stroke-width="1"/>
+  <circle cx="538" cy="554" r="8" fill="#0f172a"/>
+  <text x="538" y="557.5" text-anchor="middle" fill="#ffffff" font-size="8.5" font-weight="700">3</text>
+  <text x="552" y="551" fill="#0f172a" font-size="9.1" font-weight="700">$0.70 / 1,000 Cards</text>
+  <text x="552" y="563.5" fill="#64748b" font-size="8.3">cost cut from $0.90 baseline</text>
+
+  <!-- Zone 7: Web Leads & Unlisted Species -->
+  <rect x="798" y="362" width="234" height="232" rx="10" fill="#fffaf5" stroke="#ea580c" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <rect x="810" y="351" width="166" height="20" rx="4" fill="#0f172a"/>
+  <text x="893" y="364.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Web Leads &amp; Unlisted Flow</text>
+
+  <rect x="812" y="392" width="206" height="88" rx="8" fill="#ffffff" stroke="#fed7aa" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="822" y="383" width="114" height="16" rx="3" fill="#0f172a"/>
+  <text x="879" y="394" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">OpenRouter Web Tool</text>
+  <text x="915" y="420" text-anchor="middle" fill="#0f172a" font-size="10.8" font-weight="700">Web Leads (Unverified)</text>
+  <text x="915" y="436" text-anchor="middle" fill="#475569" font-size="8.6">allow-listed gov &amp; journal sites</text>
+  <text x="915" y="450" text-anchor="middle" fill="#475569" font-size="8.6">verified vs page excerpt · trace only</text>
+  <text x="915" y="468" text-anchor="middle" fill="#ea580c" font-size="8.3" font-weight="700">~$0.007/search · never in card</text>
+
+  <rect x="812" y="494" width="206" height="86" rx="8" fill="#ffffff" stroke="#fed7aa" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="822" y="485" width="94" height="16" rx="3" fill="#0f172a"/>
+  <text x="869" y="496" text-anchor="middle" fill="#ffffff" font-size="8.2" font-weight="700">Fallback Lookup</text>
+  <text x="915" y="521" text-anchor="middle" fill="#0f172a" font-size="10.8" font-weight="700">Unlisted Species Flow</text>
+  <text x="915" y="537" text-anchor="middle" fill="#475569" font-size="8.6">POST /fish/lookup-species</text>
+  <text x="915" y="551" text-anchor="middle" fill="#475569" font-size="8.6">outside 11 trained CV classes</text>
+  <text x="915" y="569" text-anchor="middle" fill="#ea580c" font-size="8.1" font-weight="700">TAXONOMY_REVIEW_REQUIRED</text>
+
+  <!-- Dashed arrow Critic Gate -> Web Leads -->
+  <line x1="760" y1="436" x2="808" y2="436" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrowOrange)"/>
+  <rect x="774" y="420" width="24" height="12" rx="3" fill="#ffffff"/>
+  <text x="786" y="428.5" text-anchor="middle" fill="#ea580c" font-size="7.8" font-weight="700">gaps</text>
+
+  <!-- Zone 8: Runtime & Evaluation -->
+  <rect x="1056" y="362" width="200" height="232" rx="10" fill="#f4fbfa" stroke="#0d9488" stroke-width="1.3" stroke-dasharray="5,4"/>
+  <rect x="1068" y="351" width="136" height="20" rx="4" fill="#0f172a"/>
+  <text x="1136" y="364.5" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="700">Runtime &amp; Eval</text>
+
+  <rect x="1070" y="392" width="172" height="106" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <rect x="1080" y="383" width="108" height="16" rx="3" fill="#0f172a"/>
+  <text x="1134" y="394" text-anchor="middle" fill="#ffffff" font-size="8.1" font-weight="700">Dockerfile.api-onnx</text>
+  <text x="1156" y="422" text-anchor="middle" fill="#0f172a" font-size="10.8" font-weight="700">Docker Compose</text>
+  <text x="1156" y="438" text-anchor="middle" fill="#475569" font-size="8.6">init · api · frontend · db</text>
+  <text x="1156" y="452" text-anchor="middle" fill="#475569" font-size="8.6">cv profile opt-in (GPU)</text>
+  <text x="1156" y="466" text-anchor="middle" fill="#475569" font-size="8.6">HF_HUB_OFFLINE=1</text>
+  <text x="1156" y="485" text-anchor="middle" fill="#0d9488" font-size="8.3" font-weight="700">slim zero-torch API</text>
+
+  <rect x="1070" y="512" width="172" height="68" rx="8" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2" filter="url(#cardShadow)"/>
+  <text x="1156" y="534" text-anchor="middle" fill="#0f172a" font-size="10.2" font-weight="700">Evaluation Artifact</text>
+  <text x="1156" y="550" text-anchor="middle" fill="#475569" font-size="8.5">evals/ · evaluation/cv/</text>
+  <text x="1156" y="566" text-anchor="middle" fill="#0d9488" font-size="8.2" font-weight="700">345 real claims · W*/R* trace</text>
+
+  <!-- Footer -->
+  <text x="640" y="620" text-anchor="middle" fill="#64748b" font-size="9.5">Fail-closed knowledge generation: unverified predictions return 409 and uncited claims are dropped  ·  Manual entry and unlisted lookup keep fishery operations running offline or during CV outages</text>
+</svg>

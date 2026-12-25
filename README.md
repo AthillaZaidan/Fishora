@@ -27,6 +27,10 @@ failures, before/after results, what did not work and what is still open) is in
 | Knowledge cards | Evidence facts stated on the card | 44.2% | **84–87%** |
 | Knowledge cards | Cost per 1,000 cards | $0.90 | **$0.70** |
 
+## Architecture
+
+![Fishora Architecture](assets/architecture.svg)
+
 ## Quick start
 
 Everything below is copy-paste from the repository root. It assumes Python 3.11+, Node 20.9+ with
