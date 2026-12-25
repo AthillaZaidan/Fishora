@@ -27,6 +27,7 @@ dependencies = [
 
 [project.optional-dependencies]
 cv = ["torch", "torchvision", "timm"]
+onnx = ["onnxruntime>=1.19", "tokenizers>=0.20", "numpy>=1.26"]
 # The species-ID evaluation suite (evaluation/cv): reports, figures, and fish masks (rembg).
 cv-eval = ["matplotlib", "pandas", "scikit-learn", "scipy", "rembg"]
 dev = ["pytest", "pytest-cov"]
