@@ -19,30 +19,46 @@ import time
 from pathlib import Path
 from typing import Sequence
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 logger = logging.getLogger(__name__)
 
 
-def _read_json_line(proc: subprocess.Popen[str], timeout: float) -> dict[str, object]:
+def _read_json_line(
+    proc: subprocess.Popen[bytes],
+    buf: bytearray,
+    deadline: float,
+    timeout_label: float,
+) -> dict[str, object]:
+    """Read one JSON line using raw os.read() + select() under a hard deadline.
+
+    Avoids mixing select() with Python's buffered TextIOWrapper.readline(),
+    which can either block past the deadline on partial lines or stall when
+    multiple lines arrive in a single OS read.
+    """
     assert proc.stdout is not None
     fd = proc.stdout.fileno()
-    deadline = time.monotonic() + timeout
     while True:
+        newline = buf.find(b"\n")
+        if newline != -1:
+            raw = bytes(buf[:newline]).strip()
+            del buf[: newline + 1]
+            if not raw:
+                continue
+            return json.loads(raw.decode("utf-8"))
+
         remaining = deadline - time.monotonic()
         if remaining <= 0:
-            raise TimeoutError(f"CV worker timed out after {timeout:.1f}s")
+            raise TimeoutError(f"CV worker timed out after {timeout_label:.1f}s")
         ready, _, _ = select.select([fd], [], [], remaining)
         if not ready:
-            raise TimeoutError(f"CV worker timed out after {timeout:.1f}s")
-        line = proc.stdout.readline()
-        if not line:
+            raise TimeoutError(f"CV worker timed out after {timeout_label:.1f}s")
+
+        chunk = os.read(fd, 65536)
+        if not chunk:
             code = proc.poll()
             raise RuntimeError(f"CV worker exited unexpectedly (code={code})")
-        line = line.strip()
-        if not line:
-            continue
-        return json.loads(line)
+        buf.extend(chunk)
 
 
 class IdleWorkerClassifier:
@@ -64,10 +80,12 @@ class IdleWorkerClassifier:
         self._device = device
         self._idle_seconds = float(idle_seconds)
         self._request_timeout = float(request_timeout)
+        self._custom_worker_cmd = worker_cmd is not None
         self._worker_cmd = list(worker_cmd) if worker_cmd is not None else self._default_cmd()
 
         self._lock = threading.RLock()
-        self._proc: subprocess.Popen[str] | None = None
+        self._proc: subprocess.Popen[bytes] | None = None
+        self._stdout_buf = bytearray()
         self._last_used = 0.0
         self._idle_timer: threading.Timer | None = None
 
@@ -95,6 +113,7 @@ class IdleWorkerClassifier:
             self._idle_timer = None
         proc = self._proc
         self._proc = None
+        self._stdout_buf.clear()
         if proc is None:
             return
         try:
@@ -116,16 +135,20 @@ class IdleWorkerClassifier:
                         pass
         logger.info("CV worker stopped (pid=%s)", proc.pid)
 
-    def _schedule_idle_locked(self) -> None:
+    def _schedule_idle_locked(self, delay: float | None = None) -> None:
         if self._idle_timer is not None:
             self._idle_timer.cancel()
-        timer = threading.Timer(self._idle_seconds, self._maybe_stop_if_idle)
+        wait = self._idle_seconds if delay is None else max(0.05, float(delay))
+        timer = threading.Timer(wait, self._maybe_stop_if_idle)
         timer.daemon = True
         self._idle_timer = timer
         timer.start()
 
     def _maybe_stop_if_idle(self) -> None:
         with self._lock:
+            # Ignore stale timers superseded by a newer request or close().
+            if self._idle_timer is not threading.current_thread():
+                return
             if self._proc is None or self._proc.poll() is not None:
                 self._stop_proc_locked()
                 return
@@ -134,13 +157,9 @@ class IdleWorkerClassifier:
                 logger.info("CV worker idle for %.1fs; exiting to reclaim RAM", idle_for)
                 self._stop_proc_locked()
             else:
-                remaining = max(0.05, self._idle_seconds - idle_for)
-                timer = threading.Timer(remaining, self._maybe_stop_if_idle)
-                timer.daemon = True
-                self._idle_timer = timer
-                timer.start()
+                self._schedule_idle_locked(delay=self._idle_seconds - idle_for)
 
-    def _ensure_worker_locked(self) -> subprocess.Popen[str]:
+    def _ensure_worker_locked(self, deadline: float) -> subprocess.Popen[bytes]:
         if self._proc is not None and self._proc.poll() is None:
             return self._proc
         self._stop_proc_locked()
@@ -148,12 +167,12 @@ class IdleWorkerClassifier:
             self._worker_cmd,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
-            text=True,
-            bufsize=1,
+            bufsize=0,
         )
         self._proc = proc
+        self._stdout_buf.clear()
         try:
-            msg = _read_json_line(proc, self._request_timeout)
+            msg = _read_json_line(proc, self._stdout_buf, deadline, self._request_timeout)
             if msg.get("event") != "ready":
                 raise RuntimeError(f"CV worker failed to become ready: {msg.get('error', msg)}")
         except Exception:
@@ -167,22 +186,31 @@ class IdleWorkerClassifier:
         if isinstance(image, (str, Path)):
             image_path = str(image)
         else:
+            # Apply EXIF orientation before writing lossless PNG; PIL's PNG writer
+            # otherwise strips JPEG Orientation tags (e.g. portrait phone photos).
+            oriented = ImageOps.exif_transpose(image)
             fd, temp_path = tempfile.mkstemp(prefix="fishora_cv_", suffix=".png")
             os.close(fd)
-            image.save(temp_path, format="PNG")
+            oriented.save(temp_path, format="PNG", compress_level=1)
             image_path = temp_path
 
         try:
+            # Single end-to-end deadline covering both cold worker spawn and prediction.
+            deadline = time.monotonic() + self._request_timeout
             with self._lock:
-                proc = self._ensure_worker_locked()
+                proc = self._ensure_worker_locked(deadline)
                 assert proc.stdin is not None
                 try:
-                    proc.stdin.write(json.dumps({"image_path": image_path, "top_k": int(top_k)}) + "\n")
+                    payload = (json.dumps({"image_path": image_path, "top_k": int(top_k)}) + "\n").encode("utf-8")
+                    proc.stdin.write(payload)
                     proc.stdin.flush()
-                    reply = _read_json_line(proc, self._request_timeout)
+                    reply = _read_json_line(proc, self._stdout_buf, deadline, self._request_timeout)
                 except Exception:
                     self._stop_proc_locked()
                     raise
+                if reply.get("device") == "cpu" and self._device != "cpu" and not self._custom_worker_cmd:
+                    self._device = "cpu"
+                    self._worker_cmd = self._default_cmd()
                 self._last_used = time.monotonic()
                 self._schedule_idle_locked()
                 if not reply.get("ok"):

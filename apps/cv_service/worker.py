@@ -35,9 +35,6 @@ def run_worker(export_dir: Path, device: str | None, proto) -> int:
             continue
         try:
             req = json.loads(line)
-            if req.get("cmd") == "shutdown":
-                _emit(proto, {"ok": True, "event": "bye"})
-                return 0
             image_path = req["image_path"]
             top_k = int(req.get("top_k", 3))
             try:
@@ -50,7 +47,7 @@ def run_worker(export_dir: Path, device: str | None, proto) -> int:
                 current_device = "cpu"
                 classifier = load_classifier(export_dir, current_device)
                 result = classifier.predict(image_path, top_k=top_k)
-            _emit(proto, {"ok": True, "result": result})
+            _emit(proto, {"ok": True, "result": result, "device": current_device})
         except Exception as exc:
             logger.exception("worker prediction failed")
             _emit(proto, {"ok": False, "error": f"{type(exc).__name__}: {exc}"})
