@@ -13,11 +13,24 @@ from apps.cv_service.runtime import ClassifierProtocol, load_classifier
 logger = logging.getLogger(__name__)
 
 
+def _configure_app_logging() -> None:
+    """Emit apps.* INFO logs (e.g. CV worker lifecycle) under Uvicorn without interfering with pytest caplog."""
+    apps_logger = logging.getLogger("apps")
+    if apps_logger.level == logging.NOTSET:
+        apps_logger.setLevel(logging.INFO)
+    if not apps_logger.handlers and not logging.getLogger().handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s: %(name)s: %(message)s"))
+        apps_logger.addHandler(handler)
+        apps_logger.propagate = False
+
+
 def create_cv_app(settings: CVSettings | None = None, classifier: ClassifierProtocol | None = None) -> FastAPI:
     settings = settings or CVSettings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        _configure_app_logging()
         if app.state.settings.warmup:
             _ensure_classifier(app)
         yield
@@ -58,12 +71,14 @@ def create_cv_app(settings: CVSettings | None = None, classifier: ClassifierProt
                 if "cuda" not in str(exc).lower() or app.state.settings.device == "cpu":
                     raise
                 logger.exception("GPU inference failed; reloading the classifier on the CPU")
-                app.state.settings = app.state.settings.model_copy(update={"device": "cpu"})
-                previous = app.state.classifier
-                closer = getattr(previous, "close", None)
-                if callable(closer):
-                    closer()
-                app.state.classifier = None
+                with app.state.classifier_lock:
+                    if app.state.settings.device != "cpu":
+                        app.state.settings = app.state.settings.model_copy(update={"device": "cpu"})
+                        previous = app.state.classifier
+                        app.state.classifier = None
+                        closer = getattr(previous, "close", None)
+                        if callable(closer):
+                            closer()
                 return _ensure_classifier(app).predict(image, top_k=3)
 
         # Run in a worker thread so /health stays responsive during cold starts.
