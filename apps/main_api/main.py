@@ -99,6 +99,9 @@ def _warm_embedder(app: FastAPI) -> None:
     """Load the embedding model in the background at startup, so the first
     knowledge request does not wait for it (about 11 s cold, W7). Startup does
     not block, and a failure only means the first request loads it instead."""
+    settings = getattr(app.state, "settings", None)
+    if settings is not None and not getattr(settings, "embedding_warmup", True):
+        return
     embedder = getattr(app.state.deps, "embedder", None)
     warmup = getattr(embedder, "warmup", None)
     if not callable(warmup):
@@ -151,6 +154,9 @@ def _ensure_production_deps(app: FastAPI) -> None:
         deps.embedder = LocalE5Embedder(
             settings.embedding_model_name,
             device=settings.embedding_device,
+            backend=settings.embedding_backend,
+            onnx_dir=settings.embedding_onnx_dir,
+            idle_unload_seconds=settings.embedding_idle_unload_seconds,
         )
     if deps.knowledge_repo is None:
         deps.knowledge_repo = SqlKnowledgeRepository(deps.session_factory)
