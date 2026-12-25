@@ -88,11 +88,28 @@ def create_main_app(settings: MainSettings | None = None, deps: AppDependencies 
     return app
 
 
+def _configure_app_logging() -> None:
+    """Emit apps.* INFO logs (e.g. embedding idle unload) under Uvicorn without interfering with pytest caplog."""
+    apps_logger = logging.getLogger("apps")
+    if apps_logger.level == logging.NOTSET:
+        apps_logger.setLevel(logging.INFO)
+    if not apps_logger.handlers and not logging.getLogger().handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s: %(name)s: %(message)s"))
+        apps_logger.addHandler(handler)
+        apps_logger.propagate = False
+
+
 @asynccontextmanager
 async def _lifespan(app: FastAPI):
+    _configure_app_logging()
     _ensure_production_deps(app)
     _warm_embedder(app)
     yield
+    embedder = getattr(app.state.deps, "embedder", None)
+    unloader = getattr(embedder, "unload", None)
+    if callable(unloader):
+        unloader()
 
 
 def _warm_embedder(app: FastAPI) -> None:

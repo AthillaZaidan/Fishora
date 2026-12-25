@@ -162,30 +162,34 @@ class LocalE5Embedder:
         with self._lock:
             return self._model is not None or self._session is not None
 
-    def _touch(self) -> None:
-        self._last_used = time.monotonic()
-        if self._idle_unload_seconds <= 0:
-            return
+    def _schedule_unload_locked(self, delay: float | None = None) -> None:
         if self._unload_timer is not None:
             self._unload_timer.cancel()
-        timer = threading.Timer(self._idle_unload_seconds, self._maybe_unload_if_idle)
+        if self._idle_unload_seconds <= 0:
+            self._unload_timer = None
+            return
+        wait = self._idle_unload_seconds if delay is None else max(0.05, float(delay))
+        timer = threading.Timer(wait, self._maybe_unload_if_idle)
         timer.daemon = True
         self._unload_timer = timer
         timer.start()
 
+    def _touch(self) -> None:
+        self._last_used = time.monotonic()
+        self._schedule_unload_locked()
+
     def _maybe_unload_if_idle(self) -> None:
         with self._lock:
+            # Ignore stale timers superseded by a newer embed/tokenizer call or unload().
+            if self._unload_timer is not threading.current_thread():
+                return
             if not self.is_loaded:
                 return
             idle_for = time.monotonic() - self._last_used
             if idle_for >= self._idle_unload_seconds:
                 self.unload()
             else:
-                remaining = max(0.05, self._idle_unload_seconds - idle_for)
-                timer = threading.Timer(remaining, self._maybe_unload_if_idle)
-                timer.daemon = True
-                self._unload_timer = timer
-                timer.start()
+                self._schedule_unload_locked(delay=self._idle_unload_seconds - idle_for)
 
     def unload(self) -> None:
         """Release loaded model weights and return freed memory to the OS."""
@@ -320,7 +324,8 @@ class LocalE5Embedder:
                 values = self._load_torch().embed_documents(formatted)
                 return [[float(value) for value in row] for row in values]
             finally:
-                self._touch()
+                if self.is_loaded:
+                    self._touch()
 
     def embed_query(self, text: str) -> list[float]:
         formatted = self._formatter.query(text)
@@ -331,4 +336,5 @@ class LocalE5Embedder:
                 value = self._load_torch().embed_query(formatted)
                 return [float(item) for item in value]
             finally:
-                self._touch()
+                if self.is_loaded:
+                    self._touch()
